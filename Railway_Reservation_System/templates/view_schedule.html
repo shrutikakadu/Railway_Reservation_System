@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Schedule | Railway Reservation System</title>
+  
+  <style>
+    body {
+      background: linear-gradient(180deg, #0a1120, #101b34);
+      color: #e9f1ff;
+      font-family: "Poppins", sans-serif;
+      text-align: center;
+      margin: 0;
+    }
+    header {
+      background: rgba(255,255,255,0.05);
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .navlinks a {
+      color: #a8b2d1;
+      margin: 0 15px;
+      text-decoration: none;
+    }
+    .navlinks a:hover {
+      color: #fff;
+    }
+    table {
+      margin: 40px auto;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.06);
+      border-radius: 10px;
+      overflow: hidden;
+      width: 90%;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    th {
+      color: #ff6b6b;
+    }
+    tr:hover {
+      background: rgba(255,255,255,0.08);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html"><span>🚆</span> RailwayReserve</a>
+    <div class="navlinks">
+      <a href="services.html">Our Services</a>
+      <a href="book_ticket.html">Book Ticket</a>
+      <a href="view_schedule.html">View Schedule</a>
+      <a href="cancel_ticket.html">Cancel Ticket</a>
+      <a href="my_bookings.html">My Bookings</a>
+    </div>
+  </header>
+
+  <h1>Train Schedule</h1>
+
+  <table id="schedule-table">
+    <thead>
+      <tr>
+        <th>Train Name</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Departure</th>
+        <th>Arrival</th>
+        <th>Total Seats</th>
+        <th>Available Seats</th>
+        <th>Fare (Sleeper)</th>
+        <th>Fare (AC 3 Tier)</th>
+        <th>Fare (AC 2 Tier)</th>
+        <th>Fare (First Class)</th>
+        <th>Fare (AC Chair)</th>
+        <th>Running Days</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Schedule will be populated here -->
+    </tbody>
+  </table>
+
+  <script>
+    async function loadSchedule() {
+      const tbody = document.querySelector("#schedule-table tbody");
+      try {
+        const res = await fetch('/api/train_schedule');
+        const data = await res.json();
+
+        if (data.success) {
+          tbody.innerHTML = '';
+          data.trains.forEach(train => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td>${train.train_name}</td>
+              <td>${train.source}</td>
+              <td>${train.destination}</td>
+              <td>${train.departure_time}</td>
+              <td>${train.arrival_time}</td>
+              <td>${train.total_seats}</td>
+              <td>${train.remaining_seats}</td>
+              <td>₹${train.fare_sleeper}</td>
+              <td>₹${train.fare_ac3}</td>
+              <td>₹${train.fare_ac2}</td>
+              <td>₹${train.fare_first}</td>
+              <td>₹${train.fare_chair}</td>
+              <td>${train.running_days}</td>
+            `;
+            tbody.appendChild(row);
+          });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="13">Failed to fetch train schedule.</td></tr>';
+        }
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = '<tr><td colspan="13">Error fetching train schedule.</td></tr>';
+      }
+    }
+
+    // Load schedule on page load
+    window.onload = loadSchedule;
+  </script>
+</body>
+</html>

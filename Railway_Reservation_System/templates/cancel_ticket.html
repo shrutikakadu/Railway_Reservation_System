@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cancel Ticket | Railway Reservation System</title>
+  <link rel="stylesheet" href="static/style.css">
+  <style>
+    body {
+      background: linear-gradient(180deg, #0a1120, #101b34);
+      color: #e9f1ff;
+      font-family: "Poppins", sans-serif;
+      text-align: center;
+      margin: 0;
+    }
+    header {
+      background: rgba(255,255,255,0.05);
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .navlinks a {
+      color: #a8b2d1;
+      margin: 0 15px;
+      text-decoration: none;
+    }
+    .navlinks a:hover {
+      color: #fff;
+    }
+    form {
+      margin-top: 60px;
+      display: inline-block;
+      background: rgba(255,255,255,0.06);
+      padding: 30px;
+      border-radius: 12px;
+    }
+    select {
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      margin: 10px;
+      width: 270px;
+    }
+    button {
+      background: #ff6b6b;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 50px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ff8585;
+    }
+    #message {
+      margin-top: 20px;
+      font-size: 1.1rem;
+    }
+    header {
+      backdrop-filter: blur(12px);
+      background: var(--nav-bg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 50px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+
+    .brand span.logo {
+      font-size: 1.8rem;
+    }
+
+    .navlinks {
+      display: flex;
+      gap: 25px;
+    }
+
+    .navlinks a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .navlinks a::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: var(--accent);
+      transition: 0.3s ease;
+    }
+
+    .navlinks a:hover {
+      color: var(--text-light);
+    }
+
+    .navlinks a:hover::after {
+      width: 100%;
+    }
+
+    .btn {
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+  </style>
+</head>
+<body>
+<header>
+  <nav class="navbar">
+    <a class="brand" href="index.html"><span class="logo">🚆</span> RailwayReserve</a>
+    <div class="navlinks">
+      <a href="/index">Home</a>
+      <a href="/services">Our Services</a>
+      <a href="/book_ticket">Book Ticket</a>
+      <a href="/view_schedule">View Schedule</a>
+      <a href="/cancel_ticket">Cancel Ticket</a>
+      <a href="/my_bookings">My Bookings</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+    </div>
+    <button class="btn" id="logout">Logout</button>
+  </nav>
+</header>
+  <h1>Cancel Ticket</h1>
+
+  <form id="cancel-form">
+    <select id="booking_id" required>
+      <option value="">Select Booking to Cancel</option>
+    </select>
+    <br>
+    <button type="submit">Cancel Now</button>
+  </form>
+
+  <div id="message"></div>
+
+  <script>
+    const bookingSelect = document.getElementById('booking_id');
+    const cancelForm = document.getElementById('cancel-form');
+    const messageDiv = document.getElementById('message');
+    const user_id = 1; // Replace with logged-in user ID from session
+
+    // Fetch user's active bookings
+    async function loadBookings() {
+      try {
+        const res = await fetch(`/api/my_bookings/${user_id}`);
+        const data = await res.json();
+        bookingSelect.innerHTML = '<option value="">Select Booking to Cancel</option>';
+        if (data.success) {
+          const activeBookings = data.bookings.filter(b => b.status === 'Confirmed');
+          activeBookings.forEach(b => {
+            const option = document.createElement('option');
+            option.value = b.id;
+            option.text = `#${b.id} - ${b.train_name} (${b.source} → ${b.destination}) on ${b.travel_date}`;
+            bookingSelect.add(option);
+          });
+          if(activeBookings.length === 0){
+            messageDiv.innerHTML = "<p style='color:#FF4C4C;'>No active bookings to cancel.</p>";
+            cancelForm.querySelector('button').disabled = true;
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        messageDiv.innerHTML = "<p style='color:#FF4C4C;'>Error loading bookings.</p>";
+      }
+    }
+
+    // Handle cancellation
+    cancelForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const booking_id = bookingSelect.value;
+      if (!booking_id) return;
+
+      try {
+        const res = await fetch('/api/cancel_ticket', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ booking_id })
+        });
+        const data = await res.json();
+        if(data.success){
+          messageDiv.innerHTML = `<p style="color:#4BB543;">${data.message}</p>`;
+          loadBookings(); // Refresh bookings
+        } else {
+          messageDiv.innerHTML = `<p style="color:#FF4C4C;">${data.message}</p>`;
+        }
+      } catch(err) {
+        console.error(err);
+        messageDiv.innerHTML = "<p style='color:#FF4C4C;'>Error cancelling booking.</p>";
+      }
+    });
+
+    loadBookings();
+  </script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Railway Reservation System</title>
+  <style>
+    :root {
+      --bg: #0f1724;
+      --card: #0b1220;
+      --accent: #ff6b6b;
+      --muted: #94a3b8;
+      --glass: rgba(255, 255, 255, 0.04);
+    }
+
+    body {
+      font-family: Inter, system-ui, Arial;
+      margin: 0;
+      background: linear-gradient(180deg, var(--bg), #071122);
+      color: #e6eef8;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      text-decoration: none;
+      color: inherit;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .brand .logo {
+      font-size: 1.6rem;
+    }
+
+    .navlinks {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .navlinks a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: 0.3s;
+    }
+
+    .navlinks a:hover {
+      background: var(--glass);
+      color: #fff;
+    }
+
+    .btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 12px;
+      border-radius: 10px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn.primary {
+      background: linear-gradient(90deg, var(--accent), #ff8b8b);
+      color: #081226;
+      border: none;
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+
+    .modal {
+      background: linear-gradient(180deg, #081226, #0c1630);
+      padding: 20px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal h3 {
+      margin: 0 0 12px 0;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: transparent;
+      color: inherit;
+    }
+
+    .small {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 720px) {
+      .navlinks {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <header class="container">
+    <nav class="navbar">
+      <a class="brand" href="index.html">
+        <span class="logo">🚆</span>
+        <span>RailwayReserve</span>
+      </a>
+
+      <div class="navlinks" id="navlinks">
+        <a href="index.html">Home</a>
+        <a href="#" id="services-link">Our Services</a>
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn" id="signin-btn">Sign in</button>
+        <button class="btn primary" id="signup-btn">Sign up</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+    <section style="margin-top:22px;">
+      <h1>Welcome to RailwayReserve</h1>
+      <p class="small">Book trains quickly — clean, responsive design ready for backend integration.</p>
+    </section>
+  </main>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="auth-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <h3 id="auth-title">Sign in to continue</h3>
+
+      <div id="auth-forms">
+        <!-- SIGNIN FORM -->
+        <form id="signin-form" class="auth-form">
+          <div class="form-row">
+            <label class="small">Email</label>
+            <input class="input" type="email" id="signin-email" required>
+          </div>
+          <div class="form-row">
+            <label class="small">Password</label>
+            <input class="input" type="password" id="signin-password" required>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" id="switch-to-signup">Create account</button>
+            <button type="submit" class="btn primary">Sign in</button>
+          </div>
+        </form>
+
+        <!-- SIGNUP FORM -->
+        <form id="signup-form" class="auth-form" style="display:none">
+          <div class="form-row">
+            <label class="small">Full name</label>
+            <input class="input" id="signup-name" required>
+          </div>
+          <div class="form-row">
+            <label class="small">Email</label>
+            <input class="input" type="email" id="signup-email" required>
+          </div>
+          <div class="form-row">
+            <label class="small">Password</label>
+            <input class="input" type="password" id="signup-password" required>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" id="switch-to-signin">Already have an account?</button>
+            <button type="submit" class="btn primary">Create account</button>
+          </div>
+        </form>
+      </div>
+
+      <div style="margin-top:10px;text-align:right">
+        <button class="btn" id="close-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    const BASE_URL = "http://127.0.0.1:5000"; // 🔧 Backend API URL
+
+    const authModal = document.getElementById('auth-modal');
+    const servicesLink = document.getElementById('services-link');
+    const signinBtn = document.getElementById('signin-btn');
+    const signupBtn = document.getElementById('signup-btn');
+    const closeModal = document.getElementById('close-modal');
+
+    // Helper functions
+    function isSignedIn() { return sessionStorage.getItem('signedIn') === '1'; }
+    function openModal(showSignup = false) {
+      authModal.style.display = 'flex';
+      document.getElementById('signin-form').style.display = showSignup ? 'none' : 'block';
+      document.getElementById('signup-form').style.display = showSignup ? 'block' : 'none';
+      authModal.setAttribute('aria-hidden', 'false');
+    }
+    function closeAuth() { authModal.style.display = 'none'; authModal.setAttribute('aria-hidden', 'true'); }
+
+    function updateNavbar() {
+      if (isSignedIn()) {
+        signinBtn.textContent = 'Signed In ✅';
+        signupBtn.style.display = 'none';
+      } else {
+        signinBtn.textContent = 'Sign in';
+        signupBtn.style.display = 'inline-block';
+      }
+    }
+    updateNavbar();
+
+    // NAVBAR EVENTS
+    servicesLink.addEventListener('click', (e) => {
+      if (!isSignedIn()) {
+        e.preventDefault();
+        openModal(false);
+      } else {
+        location.href = 'services.html';
+      }
+    });
+
+    signinBtn.addEventListener('click', () => openModal(false));
+    signupBtn.addEventListener('click', () => openModal(true));
+    closeModal.addEventListener('click', closeAuth);
+    document.getElementById('switch-to-signup').addEventListener('click', () => openModal(true));
+    document.getElementById('switch-to-signin').addEventListener('click', () => openModal(false));
+
+    // LOGIN FORM
+    document.getElementById('signin-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const email = document.getElementById('signin-email').value;
+      const password = document.getElementById('signin-password').value;
+
+      try {
+        const res = await fetch(`${BASE_URL}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          alert('Login successful!');
+          sessionStorage.setItem('signedIn', '1');
+          closeAuth();
+          updateNavbar();
+          location.href = 'services.html';
+        } else {
+          alert(data.message || 'Invalid email or password');
+        }
+      } catch (err) {
+        alert('Server error. Try again later.');
+        console.error(err);
+      }
+    });
+
+    // SIGNUP FORM
+    document.getElementById('signup-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const name = document.getElementById('signup-name').value;
+      const email = document.getElementById('signup-email').value;
+      const password = document.getElementById('signup-password').value;
+
+      try {
+        const res = await fetch(`${BASE_URL}/signup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          alert('Account created!');
+          sessionStorage.setItem('signedIn', '1');
+          closeAuth();
+          updateNavbar();
+          location.href = 'services.html';
+        } else {
+          alert(data.message || 'Signup failed');
+        }
+      } catch (err) {
+        alert('Server error. Try again later.');
+        console.error(err);
+      }
+    });
+
+    // CLOSE MODAL ON BACKDROP CLICK
+    authModal.addEventListener('click', (ev) => {
+      if (ev.target === authModal) closeAuth();
+    });
+  </script>
+
+</body>
+
+</html>

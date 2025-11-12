@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Railway Reservation System</title>
+  <link rel="stylesheet" href="static/style.css">
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(180deg, #0a1120, #101b34);
+      color: #e9f1ff;
+      text-align: center;
+      margin: 0;
+    }
+    header {
+      background: rgba(255,255,255,0.05);
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 {
+      margin-top: 30px;
+      color: #ff6b6b;
+    }
+    table {
+      width: 90%;
+      margin: 40px auto;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px;
+      text-align: center;
+    }
+    th {
+      background: rgba(255,255,255,0.1);
+      color: #ff6b6b;
+    }
+    tr:nth-child(even) {
+      background: rgba(255,255,255,0.05);
+    }
+    .status-confirmed {
+      color: #4caf50;
+      font-weight: bold;
+    }
+    .status-cancelled {
+      color: #ff3b3b;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>🚆 RailwayReserve Admin</h2>
+    <a href="/services.html" style="color:#ff6b6b; text-decoration:none;">Back to Services</a>
+  </header>
+
+  <h1>All Bookings Overview</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>User ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Train</th>
+        <th>Source</th>
+        <th>Destination</th>
+        <th>Travel Date</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="booking-table-body"></tbody>
+  </table>
+
+  <script>
+    async function loadBookings() {
+      const res = await fetch("/api/all_bookings");
+      const data = await res.json();
+
+      if (data.success) {
+        const table = document.getElementById("booking-table-body");
+        table.innerHTML = "";
+
+        data.bookings.forEach(b => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${b.user_id}</td>
+            <td>${b.user_name}</td>
+            <td>${b.email}</td>
+            <td>${b.train_name}</td>
+            <td>${b.source}</td>
+            <td>${b.destination}</td>
+            <td>${b.travel_date}</td>
+            <td class="${b.status === 'Cancelled' ? 'status-cancelled' : 'status-confirmed'}">${b.status}</td>
+          `;
+          table.appendChild(row);
+        });
+      } else {
+        alert("Failed to load bookings");
+      }
+    }
+
+    loadBookings();
+  </script>
+</body>
+</html>

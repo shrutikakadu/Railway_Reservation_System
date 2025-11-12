@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings | Railway Reservation System</title>
+  <link rel="stylesheet" href="static/style.css">
+  <style>
+    body {
+      background: linear-gradient(180deg, #0a1120, #101b34);
+      color: #e9f1ff;
+      font-family: "Poppins", sans-serif;
+      text-align: center;
+      margin: 0;
+    }
+    header {
+      background: rgba(255,255,255,0.05);
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .navlinks a {
+      color: #a8b2d1;
+      margin: 0 15px;
+      text-decoration: none;
+    }
+    .navlinks a:hover {
+      color: #fff;
+    }
+    .booking-card {
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 25px;
+      margin: 20px auto;
+      width: 80%;
+      max-width: 600px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      text-align: left;
+    }
+    .booking-card h3 {
+      margin: 0 0 10px 0;
+      color: #ff6b6b;
+    }
+    .booking-card p {
+      margin: 4px 0;
+    }
+    .booking-card button {
+      margin-top: 10px;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 50px;
+      background-color: #ff6b6b;
+      color: #fff;
+      cursor: pointer;
+    }
+    .booking-card button:hover {
+      background-color: #ff4b4b;
+    }
+    #message {
+      margin-top: 20px;
+      font-size: 1.1rem;
+    }
+    header {
+      backdrop-filter: blur(12px);
+      background: var(--nav-bg);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 50px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+
+    .brand span.logo {
+      font-size: 1.8rem;
+    }
+
+    .navlinks {
+      display: flex;
+      gap: 25px;
+    }
+
+    .navlinks a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .navlinks a::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: var(--accent);
+      transition: 0.3s ease;
+    }
+
+    .navlinks a:hover {
+      color: var(--text-light);
+    }
+
+    .navlinks a:hover::after {
+      width: 100%;
+    }
+
+    .btn {
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <nav class="navbar">
+    <a class="brand" href="index.html"><span class="logo">🚆</span> RailwayReserve</a>
+    <div class="navlinks">
+      <a href="/index">Home</a>
+      <a href="/services">Our Services</a>
+      <a href="/book_ticket">Book Ticket</a>
+      <a href="/view_schedule">View Schedule</a>
+      <a href="/cancel_ticket">Cancel Ticket</a>
+      <a href="/my_bookings">My Bookings</a>
+      <a href="/about">About</a>
+      <a href="/contact">Contact</a>
+    </div>
+    <button class="btn" id="logout">Logout</button>
+  </nav>
+</header>
+<h1>My Bookings</h1>
+<div id="bookings-container"></div>
+<div id="message"></div>
+
+<script>
+  const bookingsContainer = document.getElementById('bookings-container');
+  const messageDiv = document.getElementById('message');
+  const user_id = 1; // Replace with logged-in user ID from session
+
+  async function loadBookings() {
+    try {
+      const res = await fetch(`/api/my_bookings/${user_id}`);
+      const data = await res.json();
+      bookingsContainer.innerHTML = '';
+
+      if(data.success && data.bookings.length > 0){
+        data.bookings.forEach(b => {
+          const card = document.createElement('div');
+          card.className = 'booking-card';
+          card.innerHTML = `
+            <h3>${b.train_name}</h3>
+            <p><strong>From:</strong> ${b.source} &nbsp;&nbsp; <strong>To:</strong> ${b.destination}</p>
+            <p><strong>Travel Date:</strong> ${b.travel_date}</p>
+            <p><strong>Class:</strong> ${b.class_type} &nbsp;&nbsp; <strong>Passengers:</strong> ${b.passengers}</p>
+            <p><strong>Fare:</strong> ₹${b.fare} &nbsp;&nbsp; <strong>Status:</strong> ${b.status}</p>
+            ${b.status === 'Confirmed' ? `<button onclick="cancelBooking(${b.id})">Cancel Ticket</button>` : ''}
+          `;
+          bookingsContainer.appendChild(card);
+        });
+      } else {
+        messageDiv.innerHTML = "<p style='color:#FF4C4C;'>No bookings found.</p>";
+      }
+    } catch(err){
+      console.error(err);
+      messageDiv.innerHTML = "<p style='color:#FF4C4C;'>Error loading bookings.</p>";
+    }
+  }
+
+  async function cancelBooking(booking_id){
+    if(!confirm("Are you sure you want to cancel this ticket?")) return;
+
+    try {
+      const res = await fetch('/api/cancel_ticket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id })
+      });
+      const data = await res.json();
+      if(data.success){
+        messageDiv.innerHTML = `<p style="color:#4BB543;">${data.message}</p>`;
+        loadBookings(); // refresh bookings
+      } else {
+        messageDiv.innerHTML = `<p style="color:#FF4C4C;">${data.message}</p>`;
+      }
+    } catch(err){
+      console.error(err);
+      messageDiv.innerHTML = "<p style='color:#FF4C4C;'>Error cancelling booking.</p>";
+    }
+  }
+
+  loadBookings();
+</script>
+
+</body>
+</html>

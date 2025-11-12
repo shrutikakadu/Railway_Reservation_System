@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirm Booking | Railway Reservation System</title>
+  <link rel="stylesheet" href="static/style.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(180deg, #0a1120, #101b34);
+      color: #e9f1ff;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 60px auto;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      text-align: center;
+      color: #ff6b6b;
+      margin-bottom: 30px;
+    }
+
+    .train-info, .passenger-form {
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .confirm-btn {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: block;
+      margin: 0 auto;
+      transition: 0.3s;
+    }
+
+    .confirm-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ff6b6b;
+    }
+
+    .summary {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Confirm Booking</h1>
+
+    <div class="train-info">
+      <h2>Train Details</h2>
+      <p><strong>Train Name:</strong> <span id="trainName"></span></p>
+      <p><strong>From:</strong> <span id="fromStation"></span></p>
+      <p><strong>To:</strong> <span id="toStation"></span></p>
+      <p><strong>Date:</strong> <span id="travelDate"></span></p>
+      <p><strong>Fare:</strong> ₹<span id="fare"></span></p>
+    </div>
+
+    <div class="passenger-form">
+      <h2>Passenger Details</h2>
+      <form id="passengerForm">
+        <label>Full Name</label>
+        <input type="text" id="pname" required />
+
+        <label>Age</label>
+        <input type="number" id="page" required />
+
+        <label>Gender</label>
+        <select id="pgender" required>
+          <option value="">Select Gender</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+
+        <label>Seat Preference</label>
+        <select id="seatPref" required>
+          <option value="">Select Seat Preference</option>
+          <option>Window</option>
+          <option>Middle</option>
+          <option>Aisle</option>
+        </select>
+
+        <button type="submit" class="confirm-btn">Proceed to Payment</button>
+      </form>
+    </div>
+
+    <div class="summary" id="summary" style="display:none;">
+      <h2>Booking Summary</h2>
+      <p id="summaryText"></p>
+    </div>
+  </div>
+
+  <script>
+    // Get selected train info
+    const data = JSON.parse(localStorage.getItem("selectedTrain"));
+    if (!data) {
+      alert("No train selected! Redirecting...");
+      window.location.href = "book_ticket.html";
+    } else {
+      document.getElementById("trainName").textContent = data.name;
+      document.getElementById("fromStation").textContent = data.from;
+      document.getElementById("toStation").textContent = data.to;
+      document.getElementById("travelDate").textContent = data.date;
+      document.getElementById("fare").textContent = data.fare;
+    }
+
+    // Confirm booking
+    document.getElementById("passengerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("pname").value;
+      document.getElementById("summary").style.display = "block";
+      document.getElementById("summaryText").textContent =
+        `🎉 Ticket confirmed for ${name}! Have a pleasant journey 🚆`;
+    });
+  </script>
+</body>
+</html>

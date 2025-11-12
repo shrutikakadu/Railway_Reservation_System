@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Train Schedule | Railway Reservation System</title>
+  <link rel="stylesheet" href="static/style.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(180deg, #0a1120, #101b34);
+      color: #e9f1ff;
+      text-align: center;
+    }
+
+    header {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #e9f1ff;
+      text-decoration: none;
+    }
+
+    .status-container {
+      max-width: 900px;
+      margin: 60px auto;
+      background: rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+
+    input {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      width: 60%;
+      font-size: 1rem;
+      margin-bottom: 15px;
+    }
+
+    .check-btn {
+      background: #ff6b6b;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .check-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #ff6b6b;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      color: #e9f1ff;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+
+    th {
+      color: #ff6b6b;
+    }
+
+    .no-result {
+      color: #a8b2d1;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">🚆 RailwayReserve</a>
+  </header>
+
+  <section class="status-container">
+    <h1>🔍 Check Train Schedule</h1>
+    <input type="text" id="train-input" placeholder="Enter Train Name (e.g. Shatabdi, Rajdhani)" />
+    <button class="check-btn" id="checkBtn">Check Schedule</button>
+
+    <div id="result"></div>
+  </section>
+
+  <script>
+    const schedules = {
+      Shatabdi: [
+        { station: "Mumbai CST", arrival: "-", departure: "07:30 AM", halt: "-" },
+        { station: "Nashik", arrival: "10:10 AM", departure: "10:15 AM", halt: "5 min" },
+        { station: "Manmad", arrival: "11:45 AM", departure: "11:50 AM", halt: "5 min" },
+        { station: "Bhopal", arrival: "01:40 PM", departure: "02:10 PM", halt: "30 min" },
+      ],
+      Rajdhani: [
+        { station: "Mumbai CST", arrival: "-", departure: "06:00 AM", halt: "-" },
+        { station: "Surat", arrival: "09:00 AM", departure: "09:05 AM", halt: "5 min" },
+        { station: "Vadodara", arrival: "10:10 AM", departure: "10:15 AM", halt: "5 min" },
+        { station: "Delhi", arrival: "08:30 PM", departure: "-", halt: "-" },
+      ],
+      Duronto: [
+        { station: "Pune", arrival: "-", departure: "09:00 AM", halt: "-" },
+        { station: "Nashik", arrival: "01:00 PM", departure: "01:05 PM", halt: "5 min" },
+        { station: "Nagpur", arrival: "07:15 PM", departure: "-", halt: "-" },
+      ],
+    };
+
+    document.getElementById("checkBtn").onclick = () => {
+      const name = document.getElementById("train-input").value.trim();
+      const result = document.getElementById("result");
+      result.innerHTML = "";
+
+      if (!name) {
+        result.innerHTML = "<p class='no-result'>Please enter a train name.</p>";
+        return;
+      }
+
+      const data = schedules[name] || schedules[name.charAt(0).toUpperCase() + name.slice(1)];
+      if (!data) {
+        result.innerHTML = "<p class='no-result'>No schedule found for that train.</p>";
+        return;
+      }
+
+      let html = `<h2>${name} Express Schedule</h2><table><tr><th>Station</th><th>Arrival</th><th>Departure</th><th>Halt</th></tr>`;
+      data.forEach(stop => {
+        html += `<tr><td>${stop.station}</td><td>${stop.arrival}</td><td>${stop.departure}</td><td>${stop.halt}</td></tr>`;
+      });
+      html += "</table>";
+      result.innerHTML = html;
+    };
+  </script>
+</body>
+</html>

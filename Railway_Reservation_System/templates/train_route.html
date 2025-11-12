@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Train Route</title>
+  <link rel="stylesheet" href="static/style.css">
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #eef3ff;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 50px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="trainTitle"></h2>
+    <table>
+      <tr><th>Station</th><th>Arrival</th><th>Departure</th><th>Day</th></tr>
+      <tr><td>Pune Junction</td><td>--</td><td>06:00 AM</td><td>1</td></tr>
+      <tr><td>Lonavala</td><td>07:10 AM</td><td>07:15 AM</td><td>1</td></tr>
+      <tr><td>Thane</td><td>08:45 AM</td><td>08:50 AM</td><td>1</td></tr>
+      <tr><td>Mumbai CSMT</td><td>09:45 AM</td><td>--</td><td>1</td></tr>
+    </table>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const trainNo = params.get("train");
+    document.getElementById("trainTitle").innerText = "🚆 Route for Train " + trainNo;
+  </script>
+</body>
+</html>
